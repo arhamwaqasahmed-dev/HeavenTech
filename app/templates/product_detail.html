@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - HEAVEN{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Product Details</h1>
+</div>
+
+<div class="product-detail-container">
+    <div class="product-detail-image">
+        <img src="{{ product.image }}" alt="{{ product.name }}" style="width: 100%; height: 400px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-color);" onerror="this.src='/static/images/placeholder.png'">
+    </div>
+    
+    <div class="product-detail-info" style="background: #ffffff; padding: 2rem; border-radius: 8px; box-shadow: 0 6px 20px rgba(16,16,16,0.04);">
+        <h1 style="color: var(--primary-color); margin-bottom: 1rem;">{{ product.name }}</h1>
+        
+        <div class="product-meta">
+            <span class="category" style="background: var(--secondary-color); color: var(--primary-color); padding: 0.4rem 0.8rem; border-radius: 4px; font-weight: 600;">{{ product.sub_category }}</span>
+            {% if product.stock > 0 %}
+                <span class="stock in-stock" style="background: rgba(16,185,129,0.1); color: #059669; padding: 0.4rem 0.8rem; border-radius: 4px;">✓ In Stock ({{ product.stock }} available)</span>
+            {% else %}
+                <span class="stock out-stock" style="background: rgba(239,68,68,0.1); color: #991b1b; padding: 0.4rem 0.8rem; border-radius: 4px;">✗ Out of Stock</span>
+            {% endif %}
+        </div>
+        
+        <div class="product-price" style="border: none; padding: 1.5rem 0;">
+            <span class="price" style="font-size: 2.2rem; color: var(--secondary-color);">PKR {{ "%.0f"|format(product.price) }}</span>
+        </div>
+        
+        <div class="product-description">
+            <h3 style="color: var(--primary-color); margin-bottom: 1rem;">Description</h3>
+            <p style="color: var(--text-light); line-height: 1.6;">{{ product.description }}</p>
+        </div>
+        
+        {% if product.stock > 0 %}
+            <div class="product-quantity" style="margin: 2rem 0; display: flex; align-items: center; gap: 1rem;">
+                <label for="quantity" style="font-weight: 600; color: var(--text-dark);">Select Quantity:</label>
+                <div style="display: flex; align-items: center; border: 1px solid var(--border-color); border-radius: 6px;">
+                    <button type="button" onclick="decreaseQuantity()" style="background: transparent; border: none; padding: 0.5rem 0.75rem; cursor: pointer; font-weight: bold; color: var(--text-dark);">−</button>
+                    <input type="number" id="quantity" value="1" min="1" max="{{ product.stock }}" style="width: 60px; border: none; text-align: center; padding: 0.25rem; background: #ffffff;">
+                    <button type="button" onclick="increaseQuantity({{ product.stock }})" style="background: transparent; border: none; padding: 0.5rem 0.75rem; cursor: pointer; font-weight: bold; color: var(--text-dark);">+</button>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary btn-large" onclick="addToCart({{ product.id }})" style="width: 100%; font-size: 1.1rem; padding: 1rem;">
+                🛒 Add to Cart
+            </button>
+        {% else %}
+            <button class="btn btn-disabled btn-large" disabled style="width: 100%;">
+                Out of Stock
+            </button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Related Products -->
+{% if related %}
+    <section class="related-products">
+        <h2 style="color: var(--primary-color); margin-bottom: 2rem;">Related Products</h2>
+        <div class="products-grid">
+            {% for p in related %}
+                <div class="product-card" data-product-id="{{ p.id }}">
+                    <div class="product-image-wrapper">
+                        <div class="product-image placeholder-image">{{ p.name }}</div>
+                        <button class="btn-add-cart" onclick="addToCart({{ p.id }})">
+                            <span>🛒 Add to Cart</span>
+                        </button>
+                    </div>
+                    <div class="product-info">
+                        <h3>{{ p.name }}</h3>
+                        <p class="product-category">{{ p.sub_category }}</p>
+                        <div class="product-footer">
+                            <span class="price">PKR {{ "%.0f"|format(p.price) }}</span>
+                        </div>
+                        <a href="{{ url_for('main.product_detail', product_id=p.id) }}" class="btn btn-secondary btn-sm" style="display: inline-block; margin-top: 0.75rem; width: 100%; text-align: center;">View Details</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function increaseQuantity(maxStock) {
+    const input = document.getElementById('quantity');
+    if (parseInt(input.value) < maxStock) {
+        input.value = parseInt(input.value) + 1;
+    }
+}
+
+function decreaseQuantity() {
+    const input = document.getElementById('quantity');
+    if (parseInt(input.value) > 1) {
+        input.value = parseInt(input.value) - 1;
+    }
+}
+
+function addToCart(productId) {
+    const quantity = document.getElementById('quantity') ? parseInt(document.getElementById('quantity').value) : 1;
+    
+    fetch(`/add-to-cart/${productId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ quantity: quantity })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updateCartCount(data.cart_count);
+            showNotification('Product added to cart!');
+        }
+    });
+}
+
+function updateCartCount(count) {
+    document.getElementById('cart-count').textContent = count;
+}
+
+function showNotification(message) {
+    const notification = document.createElement('div');
+    notification.textContent = message;
+    notification.style.cssText = 'position: fixed; top: 20px; right: 20px; background: var(--secondary-color); color: var(--primary-color); padding: 1rem 1.5rem; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,0.15); font-weight: 600; z-index: 9999; animation: slideInRight 0.3s ease;';
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 3000);
+}
+</script>
+{% endblock %}
+

@@ -1,0 +1,79 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Edit Product - HEAVEN Admin{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1>✏️ Edit Product</h1>
+</div>
+
+<div class="admin-section">
+    <form method="POST" class="admin-form" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="name">Product Name *</label>
+            <input type="text" id="name" name="name" value="{{ product.name }}" required>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="category">Category *</label>
+                <select id="category" name="category" required>
+                    <option value="">Select Category</option>
+                    <option value="home" {% if product.category == 'home' %}selected{% endif %}>Home Décor</option>
+                    <option value="tech" {% if product.category == 'tech' %}selected{% endif %}>Technology</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="sub_category">Sub-Category *</label>
+                <input type="text" id="sub_category" name="sub_category" value="{{ product.sub_category }}" required>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description *</label>
+            <textarea id="description" name="description" rows="4" required>{{ product.description }}</textarea>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="price">Price (PKR) *</label>
+                <input type="number" id="price" name="price" step="0.01" value="{{ product.price }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="stock">Stock Quantity *</label>
+                <input type="number" id="stock" name="stock" value="{{ product.stock }}" required>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="product_image">Product Image</label>
+                {% if product.image and product.image != '/static/images/placeholder.png' %}
+                <div style="margin-bottom: 12px;">
+                    <p style="margin: 8px 0 4px 0; font-size: 14px;">Current Image:</p>
+                    <img src="{{ product.image }}" alt="{{ product.name }}" style="max-width: 150px; max-height: 150px; border-radius: 4px; border: 1px solid #ddd;">
+                </div>
+                {% endif %}
+                <input type="file" id="product_image" name="product_image" accept=".png,.jpg,.jpeg,.gif,.webp">
+                <small style="display: block; margin-top: 8px; color: #666;">Allowed formats: PNG, JPG, JPEG, GIF, WEBP (Max 16MB). Leave empty to keep current image.</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="status">Status *</label>
+                <select id="status" name="status" required>
+                    <option value="active" {% if product.status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="hidden" {% if product.status == 'hidden' %}selected{% endif %}>Hidden</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Update Product</button>
+            <a href="{{ url_for('admin.manage_products') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

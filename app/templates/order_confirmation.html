@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmation - HEAVEN{% endblock %}
+
+{% block content %}
+<div class="confirmation-container">
+    <div class="confirmation-box">
+        <div class="confirmation-icon">✓</div>
+        <h1>Order Confirmed!</h1>
+        <p class="confirmation-message">Thank you for your purchase. Order #{{ order.id }}</p>
+        
+        <div class="order-details">
+            <h3>Order Information</h3>
+            
+            <div class="detail-row">
+                <span class="label">Order ID:</span>
+                <span class="value">#{{ order.id }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="label">Date:</span>
+                <span class="value">{{ order.order_date.strftime('%B %d, %Y') }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="label">Status:</span>
+                <span class="value status-{{ order.status }}">{{ order.status.upper() }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="label">Customer:</span>
+                <span class="value">{{ order.customer_name }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="label">Email:</span>
+                <span class="value">{{ order.customer_email }}</span>
+            </div>
+            
+            <div class="detail-row">
+                <span class="label">Phone:</span>
+                <span class="value">{{ order.customer_phone }}</span>
+            </div>
+        </div>
+        
+        <div class="order-items">
+            <h3>Order Items</h3>
+            <table class="items-table">
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Price (PKR)</th>
+                    <th>Subtotal (PKR)</th>
+                </tr>
+                {% for item in order.items %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ "%.0f"|format(item.price_at_purchase) }}</td>
+                        <td>{{ "%.0f"|format(item.price_at_purchase * item.quantity) }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+        
+        <div class="order-total">
+            <span class="label">Total Amount:</span>
+            <span class="total-value">PKR {{ "%.0f"|format(order.total_amount) }}</span>
+        </div>
+        
+        <div class="confirmation-actions">
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary">Continue Shopping</a>
+            <a href="{{ url_for('main.products') }}" class="btn btn-secondary">Browse Products</a>
+        </div>
+        
+        <p class="confirmation-footer">
+            A confirmation email has been sent to {{ order.customer_email }}
+        </p>
+    </div>
+</div>
+
+{% endblock %}

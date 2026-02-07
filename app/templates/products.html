@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Products - HEAVEN{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>All Products</h1>
+</div>
+
+<div class="products-page-container">
+    <aside class="sidebar">
+        <div class="filter-section">
+            <h3>Categories</h3>
+            <div class="filter-options">
+                <a href="{{ url_for('main.products', category='all') }}" class="filter-link">All Products</a>
+                <a href="{{ url_for('main.products', category='home') }}" class="filter-link">Home Décor</a>
+                <a href="{{ url_for('main.products', category='tech') }}" class="filter-link">Technology</a>
+            </div>
+        </div>
+        
+        <div class="filter-section">
+            <h3>Search</h3>
+            <form method="GET" class="search-form">
+                <input type="text" name="search" placeholder="Search products..." class="search-input">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+    </aside>
+    
+    <div class="products-content">
+        {% if products %}
+            <div class="products-grid">
+                {% for product in products %}
+                    <div class="product-card" data-product-id="{{ product.id }}">
+                        <div class="product-image-wrapper">
+                            <img src="{{ product.image }}" alt="{{ product.name }}" class="product-image" onerror="this.src='/static/images/placeholder.png'">
+                            <button class="btn-add-cart" onclick="addToCart({{ product.id }})">
+                                <span>🛒 Add to Cart</span>
+                            </button>
+                        </div>
+                        <div class="product-info">
+                            <h3>{{ product.name }}</h3>
+                            <p class="product-category">{{ product.sub_category }}</p>
+                            <p class="product-description">{{ product.description[:80] }}...</p>
+                            <div class="product-footer">
+                                <span class="price">PKR {{ "%.0f"|format(product.price) }}</span>
+                                {% if product.stock > 0 %}
+                                    <span class="stock in-stock">In Stock</span>
+                                {% else %}
+                                    <span class="stock out-stock">Out of Stock</span>
+                                {% endif %}
+                            </div>
+                            <a href="{{ url_for('main.product_detail', product_id=product.id) }}" class="btn btn-secondary btn-sm" style="display: inline-block; margin-top: 0.75rem; width: 100%; text-align: center;">View Details</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-products">
+                <h2>No products found</h2>
+                <p>Try adjusting your search or browsing all products</p>
+                <a href="{{ url_for('main.products') }}" class="btn btn-primary">View All Products</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addToCart(productId) {
+    fetch(`/add-to-cart/${productId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ quantity: 1 })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updateCartCount(data.cart_count);
+            showNotification('Product added to cart!');
+        }
+    });
+}
+
+function updateCartCount(count) {
+    document.getElementById('cart-count').textContent = count;
+}
+
+function showNotification(message) {
+    const alert = document.createElement('div');
+    alert.className = 'alert alert-success alert-dismissible fade show';
+    alert.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+    `;
+    document.querySelector('main').insertBefore(alert, document.querySelector('main').firstChild);
+    setTimeout(() => alert.remove(), 3000);
+}
+</script>
+{% endblock %}

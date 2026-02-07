@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Track Order - HEAVEN{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Track Your Order</h1>
+</div>
+
+<div class="checkout-container">
+    <div class="checkout-form" style="padding:2rem;">
+        <form method="post">
+            <div class="form-group">
+                <label for="order_id">Enter Order ID</label>
+                <input type="text" id="order_id" name="order_id" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Track Order</button>
+        </form>
+    </div>
+
+    <div class="order-summary">
+        {% if message %}
+            <div class="alert alert-danger">{{ message }}</div>
+        {% endif %}
+
+        {% if order %}
+            <div class="confirmation-box" style="text-align:left;">
+                <h3>Order #{{ order.id }}</h3>
+                <p><strong>Status:</strong> <span class="status-{{ order.status }}">{{ order.status.upper() }}</span></p>
+                <p><strong>Date:</strong> {{ order.order_date.strftime('%B %d, %Y %H:%M') }}</p>
+                <p><strong>Customer:</strong> {{ order.customer_name }}</p>
+                <div class="order-items" style="margin-top:1rem;">
+                    <h4>Items</h4>
+                    <table class="items-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Price (PKR)</th>
+                                <th>Subtotal (PKR)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items %}
+                                <tr>
+                                    <td>{{ item.product.name }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>{{ "%.0f"|format(item.price_at_purchase) }}</td>
+                                    <td>{{ "%.0f"|format(item.price_at_purchase * item.quantity) }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top:1rem; text-align:right;">
+                    <strong>Total: PKR {{ "%.0f"|format(order.total_amount) }}</strong>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

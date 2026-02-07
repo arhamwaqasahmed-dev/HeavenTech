@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Home - HEAVEN{% endblock %}
+
+{% block content %}
+<!-- Announcements Banner -->
+{% if announcements %}
+    <div class="announcements-section">
+        {% for announcement in announcements[:1] %}
+            <div class="announcement-banner">
+                <div class="announcement-content">
+                    <h3>{{ announcement.title }}</h3>
+                    <p>{{ announcement.description }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-left">
+        <div class="hero-bg home-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Upgrade Your <span class="text-highlight">Space</span></h1>
+            <p>Premium home aesthetics and elegant furnishings</p>
+            <a href="{{ url_for('main.products', category='home') }}" class="btn btn-primary">Shop Home Decor</a>
+        </div>
+    </div>
+    
+    <div class="hero-right">
+        <div class="hero-bg tech-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Power Your <span class="text-highlight">Performance</span></h1>
+            <p>High-performance PC gear and gadgets for professionals</p>
+            <a href="{{ url_for('main.products', category='tech') }}" class="btn btn-primary">Shop Tech</a>
+        </div>
+    </div>
+</section>
+
+<!-- Category Navigation -->
+<section class="category-nav">
+    <div class="category-container">
+        <h3>Shop by Category</h3>
+        <div class="category-buttons">
+            <a href="{{ url_for('main.products', category='home') }}" class="category-btn home-cat">
+                <span class="category-icon">🛋️</span>
+                <span class="category-name">Home Décor</span>
+            </a>
+            <a href="{{ url_for('main.products', category='tech') }}" class="category-btn tech-cat">
+                <span class="category-icon">💻</span>
+                <span class="category-name">Technology</span>
+            </a>
+            <a href="{{ url_for('main.products') }}" class="category-btn all-cat">
+                <span class="category-icon">✨</span>
+                <span class="category-name">All Products</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Home Décor Section -->
+<section class="products-section">
+    <div class="section-header">
+        <h2>Featured Home Décor</h2>
+        <p>Elegant and stylish décor for your home</p>
+    </div>
+    
+    <div class="products-grid">
+        {% for product in home_products[:12] %}
+            <div class="product-card" data-product-id="{{ product.id }}">
+                <div class="product-image-wrapper">
+                    <img src="{{ product.image }}" alt="{{ product.name }}" class="product-image" onerror="this.src='/static/images/placeholder.png'">
+                    <button class="btn-add-cart" onclick="addToCart({{ product.id }})">
+                        <span>🛒 Add to Cart</span>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <h3>{{ product.name }}</h3>
+                    <p class="product-category">{{ product.sub_category }}</p>
+                    <p class="product-description">{{ product.description[:60] }}...</p>
+                    <div class="product-footer">
+                        <span class="price">PKR {{ "%.0f"|format(product.price) }}</span>
+                        {% if product.stock > 0 %}
+                            <span class="stock in-stock">In Stock</span>
+                        {% else %}
+                            <span class="stock out-stock">Out of Stock</span>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('main.product_detail', product_id=product.id) }}" class="btn btn-secondary btn-sm" style="display: inline-block; margin-top: 0.75rem; width: 100%; text-align: center;">View Details</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    
+    <div class="section-footer">
+        <a href="{{ url_for('main.products', category='home') }}" class="btn btn-secondary">View All Home Décor</a>
+    </div>
+</section>
+
+<!-- Technology Section -->
+<section class="products-section dark-bg">
+    <div class="section-header">
+        <h2>Technology & PC Components</h2>
+        <p>High-performance components for your build</p>
+    </div>
+    
+    <div class="products-grid">
+        {% for product in tech_products[:12] %}
+            <div class="product-card" data-product-id="{{ product.id }}">
+                <div class="product-image-wrapper">
+                    <img src="{{ product.image }}" alt="{{ product.name }}" class="product-image" onerror="this.src='/static/images/placeholder.png'">
+                    <button class="btn-add-cart" onclick="addToCart({{ product.id }})">
+                        <span>🛒 Add to Cart</span>
+                    </button>
+                </div>
+                <div class="product-info">
+                    <h3>{{ product.name }}</h3>
+                    <p class="product-category">{{ product.sub_category }}</p>
+                    <p class="product-description">{{ product.description[:60] }}...</p>
+                    <div class="product-footer">
+                        <span class="price">PKR {{ "%.0f"|format(product.price) }}</span>
+                        {% if product.stock > 0 %}
+                            <span class="stock in-stock">In Stock</span>
+                        {% else %}
+                            <span class="stock out-stock">Out of Stock</span>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('main.product_detail', product_id=product.id) }}" class="btn btn-secondary btn-sm" style="display: inline-block; margin-top: 0.75rem; width: 100%; text-align: center;">View Details</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    
+    <div class="section-footer">
+        <a href="{{ url_for('main.products', category='tech') }}" class="btn btn-secondary">View All Tech</a>
+    </div>
+</section>
+
+<!-- Follow Us Section -->
+<section class="follow-us-section">
+    <div class="section-header">
+        <h2>Follow Us</h2>
+        <p>Discover our best products and stay updated</p>
+    </div>
+    
+    <div class="follow-us-grid">
+        {% if home_products[:4] %}
+            {% for product in home_products[:4] %}
+                <div class="follow-card hover-zoom">
+                    <div class="follow-image placeholder-image">{{ product.name }}</div>
+                    <div class="follow-overlay">
+                        <a href="{{ url_for('main.product_detail', product_id=product.id) }}" class="btn btn-light">View Product</a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addToCart(productId) {
+    fetch(`/add-to-cart/${productId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ quantity: 1 })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updateCartCount(data.cart_count);
+            showNotification('Product added to cart!');
+        }
+    });
+}
+
+function updateCartCount(count) {
+    document.getElementById('cart-count').textContent = count;
+}
+
+function showNotification(message) {
+    const alert = document.createElement('div');
+    alert.className = 'alert alert-success alert-dismissible fade show';
+    alert.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+    `;
+    document.querySelector('main').insertBefore(alert, document.querySelector('main').firstChild);
+    setTimeout(() => alert.remove(), 3000);
+}
+</script>
+{% endblock %}

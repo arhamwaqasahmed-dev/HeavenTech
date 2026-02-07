@@ -1,0 +1,70 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Invoice - HEAVEN Admin{% endblock %}
+
+{% block content %}
+<div class="invoice-container">
+    <div class="invoice-header">
+        <h1>HEAVEN</h1>
+        <h2>Invoice</h2>
+    </div>
+    
+    <div class="invoice-details">
+        <div class="invoice-info">
+            <h3>Invoice #{{ order.id }}</h3>
+            <p><strong>Date:</strong> {{ order.order_date.strftime('%B %d, %Y') }}</p>
+        </div>
+        
+        <div class="invoice-customer">
+            <h3>Customer</h3>
+            <p><strong>{{ order.customer_name }}</strong></p>
+            <p>Email: {{ order.customer_email }}</p>
+            <p>Phone: {{ order.customer_phone }}</p>
+            <p>Address: {{ order.shipping_address }}</p>
+        </div>
+    </div>
+    
+    <table class="invoice-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Unit Price (PKR)</th>
+                <th>Subtotal (PKR)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items %}
+                <tr>
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ "%.0f"|format(item.price_at_purchase) }}</td>
+                    <td>{{ "%.0f"|format(item.price_at_purchase * item.quantity) }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="invoice-total">
+        <p><strong>Total Amount: PKR {{ "%.0f"|format(order.total_amount) }}</strong></p>
+    </div>
+    
+    <div class="invoice-footer">
+        <p>Thank you for your business!</p>
+        <p>© 2026 HEAVEN. All rights reserved.</p>
+    </div>
+    
+    <div class="print-action">
+        <button onclick="window.print()" class="btn btn-primary">Print Invoice</button>
+        <a href="{{ url_for('admin.manage_orders') }}" class="btn btn-secondary">Back to Orders</a>
+    </div>
+</div>
+
+<style>
+@media print {
+    .print-action { display: none; }
+    .admin-navbar { display: none; }
+}
+</style>
+
+{% endblock %}

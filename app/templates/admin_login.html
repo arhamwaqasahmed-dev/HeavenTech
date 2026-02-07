@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - HEAVEN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body style="background: #ffffff;">
+    <div class="admin-login-container" style="background: #ffffff; min-height: 100vh;">
+        <div style="display: grid; grid-template-columns: 1fr; gap: 3rem; max-width: 600px; align-items: center;">
+            <!-- Login Box -->
+            <div class="admin-login-box" style="background: #ffffff; box-shadow: 0 6px 20px rgba(16,16,16,0.06); padding: 2.5rem;">
+                <div class="admin-logo" style="color: var(--primary-color); font-size: 1.8rem; margin-bottom: 1.5rem;">👨‍💼 HEAVEN Admin</div>
+                <h1 style="color: var(--primary-color); font-size: 1.8rem; margin-bottom: 1.5rem;">Admin Login</h1>
+                
+                <form method="POST" class="admin-login-form">
+                    <div class="form-group">
+                        <label for="username">Admin Username</label>
+                        <input type="text" id="username" name="username" required placeholder="Enter username">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Admin Password</label>
+                        <input type="password" id="password" name="password" required placeholder="Enter password">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-large" style="width: 100%; font-size: 1.05rem;">Login to Admin Panel</button>
+                </form>
+                
+                <div class="admin-login-footer" style="margin-top: 1.5rem;">
+                    <a href="{{ url_for('main.index') }}" style="color: var(--secondary-color); text-decoration: none; font-weight: 600;">← Back to HEAVEN Store</a>
+                </div>
+            </div>
+            
+            <!-- Demo credentials removed for security -->
+        </div>
+    </div>
+</body>
+</html>

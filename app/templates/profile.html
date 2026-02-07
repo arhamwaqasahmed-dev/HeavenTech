@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - HEAVEN{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My Profile</h1>
+</div>
+
+<div class="checkout-container" style="margin: 2rem auto; max-width: 900px;">
+    <div class="checkout-form" style="padding: 2rem; background: #ffffff;">
+        <h2 style="color: var(--primary-color); margin-bottom: 2rem;">Account Information</h2>
+        
+        <div class="order-info-grid">
+            <div class="info-box" style="background: #f9f7f4; border: none;">
+                <h3>Personal Details</h3>
+                <p><strong>Username:</strong> {{ user.username }}</p>
+                <p><strong>First Name:</strong> {{ user.first_name or 'N/A' }}</p>
+                <p><strong>Last Name:</strong> {{ user.last_name or 'N/A' }}</p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                <p><strong>Phone:</strong> {{ user.phone or 'N/A' }}</p>
+                <p><strong>Member Since:</strong> {{ user.created_at.strftime('%B %d, %Y') }}</p>
+            </div>
+            
+            <div class="info-box" style="background: #f9f7f4; border: none;">
+                <h3>Shipping Address</h3>
+                <p><strong>Address:</strong> {{ user.address_line1 or 'N/A' }}</p>
+                {% if user.address_line2 %}<p>{{ user.address_line2 }}</p>{% endif %}
+                <p><strong>City:</strong> {{ user.city or 'N/A' }}</p>
+                <p><strong>Country:</strong> {{ user.country or 'N/A' }}</p>
+                <p><strong>Postal Code:</strong> {{ user.postal_code or 'N/A' }}</p>
+            </div>
+        </div>
+        
+        <div class="admin-actions" style="margin-top: 2rem;">
+            <a href="{{ url_for('auth.edit_profile') }}" class="btn btn-primary">Edit Profile</a>
+            <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Back to Home</a>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-danger">Logout</a>
+        </div>
+    </div>
+    
+    <div class="order-summary">
+        <h3>Quick Links</h3>
+        <div class="summary-box" style="background: #ffffff;">
+            <div style="padding: 1rem 0;">
+                <a href="{{ url_for('main.products') }}" style="color: var(--text-dark); text-decoration: none; display: block; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">👕 Browse Products</a>
+                <a href="{{ url_for('main.view_cart') }}" style="color: var(--text-dark); text-decoration: none; display: block; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">🛒 View Cart</a>
+                <a href="{{ url_for('main.order_track') }}" style="color: var(--text-dark); text-decoration: none; display: block; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color);">📦 Track Order</a>
+                <a href="{{ url_for('main.about') }}" style="color: var(--text-dark); text-decoration: none; display: block; padding: 0.75rem 0;">ℹ️ About Us</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "admin/base.html" %}
+
+{% block title %}User Management - HEAVEN Admin{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1>👥 User Management</h1>
+</div>
+
+<div class="admin-section">
+    {% if users %}
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td>#{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                <span class="status-badge {% if user.is_active %}status-active{% else %}status-inactive{% endif %}">
+                                    {% if user.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                            <td>{{ user.created_at.strftime('%B %d, %Y') }}</td>
+                            <td class="action-buttons">
+                                <a href="{{ url_for('admin.user_orders', user_id=user.id) }}" class="btn btn-sm btn-primary">View Orders</a>
+                                <button class="btn btn-sm btn-warning" onclick="toggleUser({{ user.id }})">
+                                    {% if user.is_active %}Deactivate{% else %}Activate{% endif %}
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteUser({{ user.id }})">Delete</button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No users found</p>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleUser(userId) {
+    if (confirm('Are you sure you want to toggle this user?')) {
+        fetch(`/admin/user/${userId}/toggle`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+
+function deleteUser(userId) {
+    if (confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+        fetch(`/admin/user/${userId}/delete`, {
+            method: 'POST'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

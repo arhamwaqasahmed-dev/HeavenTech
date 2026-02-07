@@ -1,0 +1,76 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Orders for {{ user.username }} - HEAVEN Admin{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+    <h1>📦 Orders — {{ user.username }}</h1>
+    <p class="muted">{{ user.first_name }} {{ user.last_name }} — {{ user.email }}</p>
+</div>
+
+<div class="admin-section">
+    {% if orders %}
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Amount</th>
+                        <th>Paid</th>
+                        <th>Remaining</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>PKR {{ "%.0f"|format(order.total_amount) }}</td>
+                            <td>PKR {{ "%.0f"|format(order.paid_amount or 0) }}</td>
+                            <td>PKR {{ "%.0f"|format(order.remaining_balance) }}</td>
+                            <td>{{ order.order_date.strftime('%B %d, %Y') }}</td>
+                            <td><span class="status-badge status-{{ order.status }}">{{ order.status }}</span></td>
+                            <td>
+                                <a href="{{ url_for('admin.order_details', order_id=order.id) }}" class="btn btn-sm btn-primary">View</a>
+                                <button class="btn btn-sm btn-success" onclick="addPayment({{ order.id }})">Add Payment</button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No orders for this user.</p>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addPayment(orderId) {
+    const amountStr = prompt('Enter payment amount (PKR):');
+    if (!amountStr) return;
+    const amount = parseFloat(amountStr);
+    if (isNaN(amount) || amount <= 0) { alert('Invalid amount'); return; }
+
+    fetch(`/admin/order/${orderId}/add-payment`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: amount })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert('Payment recorded. Remaining: PKR ' + (data.remaining || 0));
+            location.reload();
+        } else {
+            alert('Error: ' + (data.message || 'Could not record payment'));
+        }
+    })
+    .catch(err => { console.error(err); alert('Error recording payment'); });
+}
+</script>
+{% endblock %}
